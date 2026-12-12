@@ -1,0 +1,20 @@
+<!-- Headless copy of launch/loc_nclt.launch: no RViz, map/output dirs as args, poses + log saved -->
+<launch>
+    <arg name="project" default="roll"/>
+    <arg name="map" default="/work/map"/>
+    <arg name="out" default="/work/loc"/>
+    <node pkg="tf" type="static_transform_publisher" name="map2odom" args="0 0 0 0 0 0 /map /odom 100" />
+    <rosparam file="$(find roll)/config/params_nclt_loc.yaml" command="load" />
+    <param name="use_sim_time" value="true" />
+    <param name="roll/loadKeyframeMapDirectory" value="$(arg map)/keyframes"/>
+    <param name="roll/saveMapDirectory" value="$(arg out)/map_pcd"/>
+    <param name="roll/saveKeyframeMapDirectory" value="$(arg out)/keyframes"/>
+    <param name="roll/saveKeyframeMap" value="false"/>
+    <param name="roll/savePose" value="true"/>
+    <param name="roll/saveLog" value="true"/>
+
+    <node pkg="$(arg project)" type="$(arg project)_scanRegistration" name="$(arg project)_scanRegistration" output="screen" required="true"/>
+    <node pkg="$(arg project)" type="$(arg project)_mapOptmization" name="$(arg project)_mapOptmization" output="screen" required="true"/>
+    <include file="$(find fast_lio)/launch/mapping_nclt.launch"><arg name="rviz" value="false"/></include>
+    <include file="$(find roll)/launch/include/module_robot_state_publisher.launch" />
+</launch>
